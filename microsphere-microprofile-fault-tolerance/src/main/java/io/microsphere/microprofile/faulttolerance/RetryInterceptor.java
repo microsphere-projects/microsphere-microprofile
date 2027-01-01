@@ -33,6 +33,7 @@ import static io.microsphere.microprofile.faulttolerance.FallbackInterceptor.FAL
 import static io.microsphere.microprofile.faulttolerance.RetryInterceptor.RETRY_PRIORITY;
 import static io.microsphere.microprofile.faulttolerance.util.TimeUtils.toTimeUnit;
 import static io.microsphere.util.ClassUtils.isDerived;
+import static java.lang.Math.negateExact;
 import static java.lang.String.format;
 import static java.util.Optional.empty;
 import static java.util.Optional.of;
@@ -168,7 +169,7 @@ public class RetryInterceptor extends AnnotatedInterceptor<Retry> {
             return empty();
         }
         TimeUnit timeUnit = toTimeUnit(retry.jitterDelayUnit());
-        long origin = Math.negateExact(jitter);
+        long origin = negateExact(jitter);
         long bound = jitter;
         long value = current().nextLong(origin, bound);
         return of(timeUnit.toNanos(value));

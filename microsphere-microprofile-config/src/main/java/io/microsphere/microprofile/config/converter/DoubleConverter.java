@@ -16,10 +16,12 @@
  */
 package io.microsphere.microprofile.config.converter;
 
+import static java.lang.Double.valueOf;
+
 public class DoubleConverter extends AbstractConverter<Double> {
 
     @Override
     protected Double doConvert(String value) {
-        return Double.valueOf(value);
+        return valueOf(value);
     }
 }

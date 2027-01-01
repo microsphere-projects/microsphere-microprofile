@@ -16,10 +16,12 @@
  */
 package io.microsphere.microprofile.config.converter;
 
+import static java.lang.Byte.valueOf;
+
 public class ByteConverter extends AbstractConverter<Byte> {
 
     @Override
     protected Byte doConvert(String value) {
-        return Byte.valueOf(value);
+        return valueOf(value);
     }
 }

@@ -16,8 +16,8 @@
  */
 
 /**
- * The annotations of MicroProfile Fault Tolerance based on {@link javax.interceptor.Interceptor @Interceptor}
- * implementations, the priority of annotations as below:
+ * The annotations of MicroProfile Fault Tolerance are based on {@link javax.interceptor.Interceptor @Interceptor}
+ * implementations. Their priorities are ordered as follows:
  * <ol>
  *     <li>{@link org.eclipse.microprofile.faulttolerance.CircuitBreaker}</li>
  *     <li>{@link org.eclipse.microprofile.faulttolerance.Bulkhead}</li>

@@ -16,10 +16,12 @@
  */
 package io.microsphere.microprofile.config.converter;
 
+import static java.lang.Long.valueOf;
+
 public class LongConverter extends AbstractConverter<Long> {
 
     @Override
     protected Long doConvert(String value) {
-        return Long.valueOf(value);
+        return valueOf(value);
     }
 }

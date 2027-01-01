@@ -16,10 +16,12 @@
  */
 package io.microsphere.microprofile.config.converter;
 
+import static java.lang.Integer.valueOf;
+
 public class IntegerConverter extends AbstractConverter<Integer> {
 
     @Override
     protected Integer doConvert(String value) {
-        return Integer.valueOf(value);
+        return valueOf(value);
     }
 }

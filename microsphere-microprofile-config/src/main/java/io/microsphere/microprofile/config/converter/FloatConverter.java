@@ -16,10 +16,12 @@
  */
 package io.microsphere.microprofile.config.converter;
 
+import static java.lang.Float.valueOf;
+
 public class FloatConverter extends AbstractConverter<Float> {
 
     @Override
     protected Float doConvert(String value) {
-        return Float.valueOf(value);
+        return valueOf(value);
     }
 }

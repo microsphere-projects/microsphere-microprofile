@@ -16,6 +16,8 @@
  */
 package io.microsphere.microprofile.config.converter;
 
+import static java.lang.Character.valueOf;
+
 public class CharacterConverter extends AbstractConverter<Character> {
 
     @Override
@@ -23,6 +25,6 @@ public class CharacterConverter extends AbstractConverter<Character> {
         if (value == null || value.isEmpty()) {
             return null;
         }
-        return Character.valueOf(value.charAt(0));
+        return valueOf(value.charAt(0));
     }
 }

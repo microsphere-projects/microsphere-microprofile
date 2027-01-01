@@ -32,6 +32,7 @@ import java.util.concurrent.atomic.LongAdder;
 import static io.microsphere.microprofile.faulttolerance.CircuitBreakerInterceptor.CIRCUIT_BREAKER_PRIORITY;
 import static io.microsphere.microprofile.faulttolerance.util.TimeUtils.toTimeUnit;
 import static io.microsphere.util.ClassUtils.isDerived;
+import static java.lang.System.nanoTime;
 import static javax.interceptor.Interceptor.Priority.LIBRARY_BEFORE;
 
 /**
@@ -194,7 +195,7 @@ public class CircuitBreakerInterceptor extends AnnotatedInterceptor<CircuitBreak
         }
 
         boolean shouldHalfOpen() {
-            return System.nanoTime() - delay > openTime
+            return nanoTime() - delay > openTime
                     && shouldClosed();
         }
 
@@ -212,7 +213,7 @@ public class CircuitBreakerInterceptor extends AnnotatedInterceptor<CircuitBreak
         }
 
         private void open() {
-            this.openTime = System.nanoTime();
+            this.openTime = nanoTime();
             this.status = OPEN_STATUS;
         }
 
@@ -237,7 +238,7 @@ public class CircuitBreakerInterceptor extends AnnotatedInterceptor<CircuitBreak
         }
 
         private void reset() {
-            createdTime = System.nanoTime();
+            createdTime = nanoTime();
             close();
             requests.reset();
             failures.reset();

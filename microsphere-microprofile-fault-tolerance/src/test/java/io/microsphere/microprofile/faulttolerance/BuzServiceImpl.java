@@ -16,6 +16,8 @@
  */
 package io.microsphere.microprofile.faulttolerance;
 
+import static java.lang.Thread.sleep;
+
 /**
  * {@link BuzService} Implementation
  *
@@ -27,7 +29,7 @@ public class BuzServiceImpl implements BuzService {
     @Override
     public void task() {
         try {
-            Thread.sleep(100L);
+            sleep(100L);
         } catch (InterruptedException e) {
             throw new RuntimeException(e);
         }

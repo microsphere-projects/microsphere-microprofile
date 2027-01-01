@@ -21,6 +21,9 @@ import java.lang.annotation.Annotation;
 import java.net.URI;
 import java.util.*;
 
+import static java.net.URI.create;
+import static java.util.Arrays.asList;
+
 /**
  * The default {@link Response.ResponseBuilder} implementation
  *
@@ -117,7 +120,7 @@ public class DefaultResponseBuilder extends Response.ResponseBuilder {
 
     @Override
     public Response.ResponseBuilder allow(String... methods) {
-        return allow(methods == null ? null : new LinkedHashSet<>(Arrays.asList(methods)));
+        return allow(methods == null ? null : new LinkedHashSet<>(asList(methods)));
     }
 
     @Override
@@ -189,7 +192,7 @@ public class DefaultResponseBuilder extends Response.ResponseBuilder {
 
     @Override
     public Response.ResponseBuilder cookie(NewCookie... cookies) {
-        this.newCookies.addAll(Arrays.asList(cookies));
+        this.newCookies.addAll(asList(cookies));
         return this;
     }
 
@@ -224,7 +227,7 @@ public class DefaultResponseBuilder extends Response.ResponseBuilder {
 
     @Override
     public Response.ResponseBuilder variants(Variant... variants) {
-        return variants(Arrays.asList(variants));
+        return variants(asList(variants));
     }
 
     @Override
@@ -240,12 +243,12 @@ public class DefaultResponseBuilder extends Response.ResponseBuilder {
 
     @Override
     public Response.ResponseBuilder link(String uri, String rel) {
-        return link(URI.create(uri), rel);
+        return link(create(uri), rel);
     }
 
     @Override
     public Response.ResponseBuilder links(Link... links) {
-        this.links.addAll(Arrays.asList(links));
+        this.links.addAll(asList(links));
         return this;
     }
 }
