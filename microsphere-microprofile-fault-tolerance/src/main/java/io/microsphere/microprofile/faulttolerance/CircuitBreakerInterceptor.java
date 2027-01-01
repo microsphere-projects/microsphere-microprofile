@@ -17,7 +17,6 @@
 package io.microsphere.microprofile.faulttolerance;
 
 import io.microsphere.enterprise.interceptor.AnnotatedInterceptor;
-import io.microsphere.microprofile.faulttolerance.util.TimeUtils;
 import org.eclipse.microprofile.faulttolerance.CircuitBreaker;
 import org.eclipse.microprofile.faulttolerance.exceptions.CircuitBreakerOpenException;
 
@@ -31,6 +30,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.LongAdder;
 
 import static io.microsphere.microprofile.faulttolerance.CircuitBreakerInterceptor.CIRCUIT_BREAKER_PRIORITY;
+import static io.microsphere.microprofile.faulttolerance.util.TimeUtils.toTimeUnit;
 import static io.microsphere.util.ClassUtils.isDerived;
 import static javax.interceptor.Interceptor.Priority.LIBRARY_BEFORE;
 
@@ -101,7 +101,7 @@ public class CircuitBreakerInterceptor extends AnnotatedInterceptor<CircuitBreak
 
         private final int successThreshold;
 
-        // status fields
+        // Status fields
 
         private volatile long createdTime;
 
@@ -126,7 +126,7 @@ public class CircuitBreakerInterceptor extends AnnotatedInterceptor<CircuitBreak
         }
 
         private long getDelay(CircuitBreaker circuitBreaker) {
-            TimeUnit timeUnit = TimeUtils.toTimeUnit(circuitBreaker.delayUnit());
+            TimeUnit timeUnit = toTimeUnit(circuitBreaker.delayUnit());
             return timeUnit.toNanos(circuitBreaker.delay());
         }
 
@@ -154,8 +154,8 @@ public class CircuitBreakerInterceptor extends AnnotatedInterceptor<CircuitBreak
         private CountableSlidingWindow calculateStatus() {
             if (isClosed()) {
 
-                // Status : CLOSED -> OPEN
-                /**
+                // Status: CLOSED -> OPEN
+                /*
                  * If a failure occurs, the Circuit Breaker records the event.
                  * In closed state the requestVolumeThreshold and failureRatio parameters may be configured
                  * in order to specify the conditions under which the breaker will transition the circuit to open.
@@ -165,8 +165,8 @@ public class CircuitBreakerInterceptor extends AnnotatedInterceptor<CircuitBreak
                     open();
                 }
             } else if (isOpen()) {
-                // Status : OPEN -> HALF_OPEN
-                /**
+                // Status: OPEN -> HALF_OPEN
+                /*
                  * When the circuit is open, calls to the service operating under the circuit breaker
                  * will fail immediately.
                  * A delay may be configured for the circuit breaker.
@@ -178,7 +178,7 @@ public class CircuitBreakerInterceptor extends AnnotatedInterceptor<CircuitBreak
             } else if (isHalfOpen()) {
 
                 if (successTrials.intValue() >= successThreshold) {
-                    // Status : HALF_OPEN -> CLOSE
+                    // Status: HALF_OPEN -> CLOSED
                     close();
                 } else if (shouldOpen()) {
                     open();

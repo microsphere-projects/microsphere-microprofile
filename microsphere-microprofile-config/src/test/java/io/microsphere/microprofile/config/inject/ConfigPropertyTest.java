@@ -17,7 +17,6 @@
 package io.microsphere.microprofile.config.inject;
 
 import org.eclipse.microprofile.config.Config;
-import org.eclipse.microprofile.config.ConfigProvider;
 import org.eclipse.microprofile.config.ConfigValue;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.junit.Before;
@@ -25,19 +24,22 @@ import org.junit.Test;
 
 import javax.inject.Inject;
 import java.lang.reflect.Field;
-import java.lang.reflect.Modifier;
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
 import java.util.Optional;
-import java.util.stream.Stream;
 
+import static java.lang.reflect.Modifier.isFinal;
+import static java.lang.reflect.Modifier.isStatic;
+import static java.util.Optional.ofNullable;
+import static java.util.stream.Stream.of;
+import static org.eclipse.microprofile.config.ConfigProvider.getConfig;
 import static org.eclipse.microprofile.config.inject.ConfigProperty.UNCONFIGURED_VALUE;
 
 /**
- * TODO Comment
+ * The test for {@link ConfigProperty}
  *
  * @author <a href="mailto:mercyblitz@gmail.com">Mercy</a>
- * @since TODO
+ * @since 1.0.0
  */
 public class ConfigPropertyTest {
 
@@ -58,7 +60,7 @@ public class ConfigPropertyTest {
      * [0] : java.lang.Integer
      */
     @Inject
-    @ConfigProperty(name = "myprj.some.port",defaultValue = "8080")
+    @ConfigProperty(name = "myprj.some.port", defaultValue = "8080")
     private Optional<Integer> somePort;
 
     private Config config;
@@ -71,7 +73,7 @@ public class ConfigPropertyTest {
 
     private void initConfig() {
         initConfigSources();
-        this.config = ConfigProvider.getConfig();
+        this.config = getConfig();
     }
 
     private void initConfigSources() {
@@ -81,7 +83,7 @@ public class ConfigPropertyTest {
     private void mockConfigPropertyInjectForSomePort() throws Throwable {
         Class<?> beanClass = getClass();
         Field[] configPropertyFields = findConfigPropertyFields(beanClass);
-        Field field = Stream.of(configPropertyFields)
+        Field field = of(configPropertyFields)
                 .filter(f -> "somePort".equals(f.getName()))
                 .findFirst()
                 .orElse(null);
@@ -89,9 +91,9 @@ public class ConfigPropertyTest {
         Object fieldValue = null;
         if (fieldType instanceof ParameterizedType) {
             ParameterizedType fieldParamType = (ParameterizedType) fieldType;
-            Class containerType = (Class) fieldParamType.getRawType();
+            Class<?> containerType = (Class<?>) fieldParamType.getRawType();
             // convertedType == java.lang.Integer.class
-            Class convertedType = (Class) fieldParamType.getActualTypeArguments()[0];
+            Class<?> convertedType = (Class<?>) fieldParamType.getActualTypeArguments()[0];
             ConfigProperty configProperty = field.getAnnotation(ConfigProperty.class);
             String propertyName = configProperty.name();
             String defaultValue = configProperty.defaultValue();
@@ -102,7 +104,7 @@ public class ConfigPropertyTest {
                     somePort = Integer.decode(defaultValue);
                 }
 
-                fieldValue = Optional.ofNullable(somePort);
+                fieldValue = ofNullable(somePort);
             }
 
             if (fieldValue != null) {
@@ -120,11 +122,11 @@ public class ConfigPropertyTest {
         // 2. non-final
         // 3. annotated @javax.inject.Inject
         // 4. annotated @org.eclipse.microprofile.config.inject.ConfigProperty
-        return Stream.of(allFields)
+        return of(allFields)
                 .filter(field -> {
                     int mods = field.getModifiers();
-                    return !Modifier.isStatic(mods)
-                            && !Modifier.isFinal(mods);
+                    return !isStatic(mods)
+                            && !isFinal(mods);
                 })
                 .filter(field -> field.isAnnotationPresent(Inject.class)
                         && field.isAnnotationPresent(ConfigProperty.class)
@@ -135,19 +137,5 @@ public class ConfigPropertyTest {
     public void testSomePort() {
         System.out.println(somePort);
     }
-
-    // InjectionPoint
-
-//    @Test
-//    public void testReflectionMetaInfo() throws Throwable {
-//        Field field = getClass().getDeclaredField("somePort");
-//        Type fieldType = field.getGenericType();
-//        if (fieldType instanceof ParameterizedType) {
-//            ParameterizedType fieldParamType = (ParameterizedType) fieldType;
-//            System.out.println("ParameterizedType : " + fieldParamType);
-//            System.out.println("RawType : " + fieldParamType.getRawType());
-//            System.out.println("ActualTypeArguments : " + Arrays.asList(fieldParamType.getActualTypeArguments()));
-//        }
-//    }
 
 }

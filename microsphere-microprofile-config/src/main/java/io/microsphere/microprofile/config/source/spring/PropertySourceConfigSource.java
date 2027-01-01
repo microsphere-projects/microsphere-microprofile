@@ -20,10 +20,11 @@ import org.eclipse.microprofile.config.spi.ConfigSource;
 import org.springframework.core.Ordered;
 import org.springframework.core.env.EnumerablePropertySource;
 
-import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
+
+import static java.util.Collections.unmodifiableSet;
 
 /**
  * The {@link ConfigSource} Adapter implementation based on Spring's {@link EnumerablePropertySource}
@@ -58,7 +59,7 @@ public class PropertySourceConfigSource implements ConfigSource {
         for (String propertyName : propertyNames) {
             propertyNamesSet.add(propertyName);
         }
-        return Collections.unmodifiableSet(propertyNamesSet);
+        return unmodifiableSet(propertyNamesSet);
     }
 
     @Override

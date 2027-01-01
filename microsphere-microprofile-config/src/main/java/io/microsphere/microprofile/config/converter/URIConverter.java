@@ -18,6 +18,8 @@ package io.microsphere.microprofile.config.converter;
 
 import java.net.URI;
 
+import static java.net.URI.create;
+
 /**
  * {@link URI} converter
  *
@@ -28,6 +30,6 @@ public class URIConverter extends AbstractConverter<URI> {
 
     @Override
     protected URI doConvert(String value) throws Exception {
-        return URI.create(value);
+        return create(value);
     }
 }

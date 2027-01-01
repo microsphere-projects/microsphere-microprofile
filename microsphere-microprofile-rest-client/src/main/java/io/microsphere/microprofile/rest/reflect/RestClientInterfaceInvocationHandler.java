@@ -21,7 +21,6 @@ import io.microsphere.microprofile.rest.uri.UriBuilderAssembler;
 
 import javax.ws.rs.BeanParam;
 import javax.ws.rs.client.Client;
-import javax.ws.rs.client.ClientBuilder;
 import javax.ws.rs.client.Entity;
 import javax.ws.rs.client.Invocation;
 import javax.ws.rs.core.Configuration;
@@ -32,8 +31,13 @@ import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Method;
 import java.net.URI;
 import java.util.Map;
-import java.util.ServiceLoader;
 import java.util.Set;
+
+import static java.util.ServiceLoader.load;
+import static javax.ws.rs.client.ClientBuilder.newClient;
+import static javax.ws.rs.client.Entity.entity;
+import static javax.ws.rs.core.MediaType.valueOf;
+import static javax.ws.rs.core.UriBuilder.fromUri;
 
 /**
  * RestClient Interface Proxy {@link InvocationHandler}
@@ -50,31 +54,31 @@ public class RestClientInterfaceInvocationHandler implements InvocationHandler {
     private final Iterable<UriBuilderAssembler> uriBuilderAssemblers;
 
     public RestClientInterfaceInvocationHandler(Configuration configuration, Map<Method, RequestTemplate> requestTemplates) {
-        this.client = ClientBuilder.newClient(configuration);
+        this.client = newClient(configuration);
         this.requestTemplates = requestTemplates;
         this.uriBuilderAssemblers = initUriBuilderAssemblers();
     }
 
     private Iterable<UriBuilderAssembler> initUriBuilderAssemblers() {
-        return ServiceLoader.load(UriBuilderAssembler.class);
+        return load(UriBuilderAssembler.class);
     }
 
     @Override
     public Object invoke(Object proxy, Method method, Object[] args) throws Throwable {
 
-        // HTTP request Around -> 显示的 Invoke -> Invocation.invoke
+        // HTTP request Around -> explicit Invoke -> Invocation.invoke
         // Timeout Around ->
-        // Priority 优先级
+        // Priority
 
         RequestTemplate requestTemplate = requestTemplates.get(method);
 
         if (requestTemplate == null) {
-            throw new NullPointerException();
+            throw new NullPointerException("No RequestTemplate was resolved for the method: " + method);
         }
 
         String uriTemplate = requestTemplate.getUriTemplate();
 
-        UriBuilder uriBuilder = UriBuilder.fromUri(uriTemplate);
+        UriBuilder uriBuilder = fromUri(uriTemplate);
 
         for (UriBuilderAssembler uriBuilderAssembler : uriBuilderAssemblers) {
             uriBuilderAssembler.assemble(uriBuilder, requestTemplate, args);
@@ -114,7 +118,7 @@ public class RestClientInterfaceInvocationHandler implements InvocationHandler {
         if (beanParamIndex > -1) {
             MediaType mediaType = resolveMediaType(requestTemplate);
             Object arg = args[beanParamIndex];
-            return Entity.entity(arg, mediaType);
+            return entity(arg, mediaType);
         }
 
         return null;
@@ -123,7 +127,7 @@ public class RestClientInterfaceInvocationHandler implements InvocationHandler {
     private MediaType resolveMediaType(RequestTemplate requestTemplate) {
         Set<String> consumes = requestTemplate.getConsumes();
         return consumes.isEmpty() ? MediaType.APPLICATION_JSON_TYPE :
-                MediaType.valueOf(consumes.iterator().next());
+                valueOf(consumes.iterator().next());
     }
 
     private String[] getAcceptedResponseTypes(Method method) {

@@ -27,7 +27,6 @@ import java.util.concurrent.Callable;
 import java.util.concurrent.Future;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
-import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.TimeUnit;
 
 import static io.microsphere.microprofile.faulttolerance.FallbackInterceptor.FALLBACK_PRIORITY;
@@ -38,6 +37,7 @@ import static java.lang.String.format;
 import static java.util.Optional.empty;
 import static java.util.Optional.of;
 import static java.util.concurrent.Executors.newScheduledThreadPool;
+import static java.util.concurrent.ThreadLocalRandom.current;
 
 /**
  * The interceptor implementation for the annotation {@link Retry} of
@@ -54,7 +54,6 @@ public class RetryInterceptor extends AnnotatedInterceptor<Retry> {
     public static final int RETRY_PRIORITY = FALLBACK_PRIORITY + 100;
 
     private final ScheduledExecutorService executorService = newScheduledThreadPool(2);
-
 
     public RetryInterceptor() {
         super();
@@ -86,7 +85,7 @@ public class RetryInterceptor extends AnnotatedInterceptor<Retry> {
             for (int i = 0; i < maxRetries; i++) {
                 if (delay.isPresent()) { // Schedule
                     Optional<Long> jitter = getJitter(retry);
-                    long actualDelay = delay.get() + jitter.get();
+                    long actualDelay = delay.get() + jitter.orElse(0L);
                     ScheduledFuture<InvocationResult> future = executorService.schedule(retryAction,
                             actualDelay, TimeUnit.NANOSECONDS);
                     retryActionResult = future.get();
@@ -171,7 +170,7 @@ public class RetryInterceptor extends AnnotatedInterceptor<Retry> {
         TimeUnit timeUnit = toTimeUnit(retry.jitterDelayUnit());
         long origin = Math.negateExact(jitter);
         long bound = jitter;
-        long value = ThreadLocalRandom.current().nextLong(origin, bound);
+        long value = current().nextLong(origin, bound);
         return of(timeUnit.toNanos(value));
     }
 
@@ -212,5 +211,3 @@ public class RetryInterceptor extends AnnotatedInterceptor<Retry> {
         }
     }
 }
-
-

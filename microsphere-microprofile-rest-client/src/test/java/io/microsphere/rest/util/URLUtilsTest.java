@@ -30,7 +30,7 @@ import static org.junit.Assert.assertEquals;
  * {@link URLUtils}
  *
  * @author <a href="mailto:mercyblitz@gmail.com">Mercy</a>
- * @since
+ * @since 1.0.0
  */
 public class URLUtilsTest {
 

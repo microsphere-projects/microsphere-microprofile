@@ -30,7 +30,6 @@ import javax.ws.rs.Produces;
 import javax.ws.rs.QueryParam;
 import java.lang.annotation.Annotation;
 import java.lang.reflect.Method;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.LinkedList;
@@ -39,6 +38,7 @@ import java.util.Map;
 import java.util.Set;
 
 import static java.util.Arrays.asList;
+import static java.util.Arrays.stream;
 import static java.util.Collections.emptyList;
 import static java.util.Collections.unmodifiableSet;
 
@@ -117,7 +117,7 @@ public class RequestTemplate {
     }
 
     public RequestTemplate annotatedParamMetadata(AnnotatedParamMetadata... annotatedParamMetadata) {
-        Arrays.stream(annotatedParamMetadata).forEach(this::annotatedParamMetadata);
+        stream(annotatedParamMetadata).forEach(this::annotatedParamMetadata);
         return this;
     }
 
@@ -141,7 +141,6 @@ public class RequestTemplate {
     public List<AnnotatedParamMetadata> getAnnotatedParamMetadata(Class<? extends Annotation> annotationType) {
         return annotatedParamMetadataMap.getOrDefault(annotationType, emptyList());
     }
-
 
     public String getMethod() {
         return method;

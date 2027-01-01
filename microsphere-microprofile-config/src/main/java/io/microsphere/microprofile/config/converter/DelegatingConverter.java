@@ -18,6 +18,7 @@ package io.microsphere.microprofile.config.converter;
 
 import org.eclipse.microprofile.config.spi.Converter;
 
+import static io.microsphere.convert.Converter.convertIfPossible;
 import static java.util.Objects.requireNonNull;
 
 /**
@@ -39,6 +40,6 @@ public class DelegatingConverter extends AbstractConverter {
 
     @Override
     protected Object doConvert(String value) throws Throwable {
-        return io.microsphere.convert.Converter.convertIfPossible(value, convertedType);
+        return convertIfPossible(value, convertedType);
     }
 }

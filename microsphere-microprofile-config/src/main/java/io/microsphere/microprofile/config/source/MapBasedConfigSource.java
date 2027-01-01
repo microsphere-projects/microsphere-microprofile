@@ -1,14 +1,31 @@
+/*
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements.  See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to You under the Apache License, Version 2.0
+ * (the "License"); you may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 package io.microsphere.microprofile.config.source;
 
 import org.eclipse.microprofile.config.spi.ConfigSource;
 
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 
+import static java.util.Collections.unmodifiableMap;
+
 /**
- * 基于 Map 数据结构 {@link ConfigSource} 实现
+ * The {@link ConfigSource} implementation based on the {@link Map} data structure
  */
 public abstract class MapBasedConfigSource implements ConfigSource {
 
@@ -25,12 +42,12 @@ public abstract class MapBasedConfigSource implements ConfigSource {
     }
 
     /**
-     * 获取配置数据 Map
+     * Gets the Map of configuration data
      *
-     * @return 不可变 Map 类型的配置数据
+     * @return the immutable Map of configuration data
      */
     public final Map<String, String> getProperties() {
-        return Collections.unmodifiableMap(getConfigData());
+        return unmodifiableMap(getConfigData());
     }
 
     protected Map<String, String> getConfigData() {
@@ -39,17 +56,16 @@ public abstract class MapBasedConfigSource implements ConfigSource {
                 prepareConfigData(configData);
             }
         } catch (Throwable cause) {
-            throw new IllegalStateException("准备配置数据发生错误", cause);
+            throw new IllegalStateException("Failed to prepare the configuration data", cause);
         }
         return configData;
     }
 
-
     /**
-     * 准备配置数据
+     * Prepares the configuration data
      *
-     * @param configData
-     * @throws Throwable
+     * @param configData the Map to store the configuration data
+     * @throws Throwable if the configuration data can't be prepared
      */
     protected abstract void prepareConfigData(Map configData) throws Throwable;
 

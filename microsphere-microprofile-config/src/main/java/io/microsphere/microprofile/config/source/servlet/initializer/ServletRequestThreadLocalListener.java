@@ -16,7 +16,6 @@
  */
 package io.microsphere.microprofile.config.source.servlet.initializer;
 
-
 import javax.servlet.ServletRequest;
 import javax.servlet.ServletRequestEvent;
 import javax.servlet.ServletRequestListener;
@@ -30,7 +29,7 @@ import javax.servlet.http.HttpServletRequest;
  */
 public class ServletRequestThreadLocalListener implements ServletRequestListener {
 
-    private static ThreadLocal<HttpServletRequest> requestThreadLocal = new ThreadLocal<>();
+    private static final ThreadLocal<HttpServletRequest> requestThreadLocal = new ThreadLocal<>();
 
     public static HttpServletRequest getRequest() {
         return requestThreadLocal.get();

@@ -1,3 +1,19 @@
+/*
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements.  See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to You under the Apache License, Version 2.0
+ * (the "License"); you may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 package io.microsphere.microprofile.config;
 
 import org.eclipse.microprofile.config.Config;
@@ -11,6 +27,12 @@ import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
+/**
+ * The default implementation of {@link ConfigProviderResolver}
+ *
+ * @author <a href="mailto:mercyblitz@gmail.com">Mercy</a>
+ * @since 1.0.0
+ */
 public class DefaultConfigProviderResolver extends ConfigProviderResolver {
 
     private ConcurrentMap<ClassLoader, Config> configsRepository = new ConcurrentHashMap<>();
@@ -33,7 +55,7 @@ public class DefaultConfigProviderResolver extends ConfigProviderResolver {
 //        ServiceLoader<Config> serviceLoader = ServiceLoader.load(Config.class, classLoader);
 //        Iterator<Config> iterator = serviceLoader.iterator();
 //        if (iterator.hasNext()) {
-//            // 获取 Config SPI 第一个实现
+//            // Get the first Config SPI implementation
 //            return iterator.next();
 //        }
 //        throw new IllegalStateException("No Config implementation found!");

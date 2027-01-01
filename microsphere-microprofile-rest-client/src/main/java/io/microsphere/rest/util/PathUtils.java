@@ -20,13 +20,14 @@ import javax.ws.rs.Path;
 import java.lang.reflect.AnnotatedElement;
 import java.lang.reflect.Method;
 import java.util.Objects;
-import java.util.stream.Stream;
+
+import static java.util.stream.Stream.of;
 
 /**
  * Path Utilities Class
  *
  * @author <a href="mailto:mercyblitz@gmail.com">Mercy</a>
- * @since
+ * @since 1.0.0
  */
 public interface PathUtils {
 
@@ -39,7 +40,10 @@ public interface PathUtils {
     static String resolvePath(Class<?> resourceClass, Method handleMethod) {
         String pathFromResourceClass = resolvePath(resourceClass);
         String pathFromHandleMethod = resolvePath(handleMethod);
-        return pathFromResourceClass != null ? pathFromResourceClass + pathFromHandleMethod : resolvePath(handleMethod);
+        if (pathFromResourceClass == null) {
+            return pathFromHandleMethod;
+        }
+        return pathFromHandleMethod == null ? pathFromResourceClass : pathFromResourceClass + pathFromHandleMethod;
     }
 
     static String resolvePath(AnnotatedElement annotatedElement) {
@@ -55,8 +59,8 @@ public interface PathUtils {
         return value;
     }
 
-    static String resolvePath(Class resource, String methodName) {
-        return Stream.of(resource.getMethods())
+    static String resolvePath(Class<?> resource, String methodName) {
+        return of(resource.getMethods())
                 .filter(method -> Objects.equals(methodName, method.getName()))
                 .map(PathUtils::resolvePath)
                 .filter(Objects::nonNull)

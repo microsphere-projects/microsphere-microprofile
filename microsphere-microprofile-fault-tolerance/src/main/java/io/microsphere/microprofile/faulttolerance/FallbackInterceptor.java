@@ -92,12 +92,11 @@ public class FallbackInterceptor extends AnnotatedInterceptor<Fallback> {
                 fallbackMethod = type.getMethod(methodName, parameterTypes);
             } catch (NoSuchMethodException e) {
                 throw new FaultToleranceDefinitionException(
-                        format("The fallbackMethod[%s] that configured at @Fallback can't be found!", methodName), e);
+                        format("The fallbackMethod[%s] configured in @Fallback can't be found!", methodName), e);
             }
         }
         return fallbackMethod;
     }
-
 
     private boolean isApplyOn(Fallback fallback, Throwable e) {
         return isDerived(e.getClass(), fallback.applyOn());

@@ -24,13 +24,13 @@ import javax.interceptor.Interceptor;
 import javax.interceptor.InvocationContext;
 import java.time.temporal.ChronoUnit;
 import java.util.concurrent.ExecutorService;
-import java.util.concurrent.ForkJoinPool;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
 import static io.microsphere.microprofile.faulttolerance.TimeoutInterceptor.TIMEOUT_PRIORITY;
 import static io.microsphere.microprofile.faulttolerance.util.TimeUtils.toTimeUnit;
+import static java.util.concurrent.ForkJoinPool.commonPool;
 
 /**
  * The interceptor implementation for the annotation {@link Timeout} of
@@ -46,8 +46,8 @@ public class TimeoutInterceptor extends AnnotatedInterceptor<Timeout> {
 
     public static final int TIMEOUT_PRIORITY = RetryInterceptor.RETRY_PRIORITY + 100;
 
-    // TODO ExecutorService fixed size = external Server Thread numbers
-    private final ExecutorService executor = ForkJoinPool.commonPool();
+    // TODO: Use a fixed-size ExecutorService based on the number of external server threads
+    private final ExecutorService executor = commonPool();
 
     public TimeoutInterceptor() {
         super();
@@ -59,7 +59,7 @@ public class TimeoutInterceptor extends AnnotatedInterceptor<Timeout> {
         long timeValue = timeout.value();
         TimeUnit timeUnit = toTimeUnit(chronoUnit);
 
-        Future future = executor.submit(context::proceed);
+        Future<?> future = executor.submit(context::proceed);
 
         try {
             return future.get(timeValue, timeUnit);

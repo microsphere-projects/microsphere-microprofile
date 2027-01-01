@@ -16,7 +16,6 @@
  */
 package io.microsphere.rest.util;
 
-
 import javax.ws.rs.core.MultivaluedHashMap;
 import javax.ws.rs.core.MultivaluedMap;
 import java.io.UnsupportedEncodingException;
@@ -42,7 +41,7 @@ import static java.util.Collections.unmodifiableMap;
  * URL Utilities
  *
  * @author <a href="mailto:mercyblitz@gmail.com">Mercy</a>
- * @since
+ * @since 1.0.0
  */
 public interface URLUtils {
 
@@ -70,6 +69,7 @@ public interface URLUtils {
         return encodedContent;
     }
 
+    @SuppressWarnings("unchecked")
     static Map<String, Object> encodeSlash(Map<String, ?> templateValues, boolean encodeSlashInPath) {
 
         final Map<String, Object> encodedSlashTemplateValues;
@@ -91,7 +91,6 @@ public interface URLUtils {
 
         return encodedSlashTemplateValues;
     }
-
 
     static MultivaluedMap<String, String> resolveParams(MultivaluedMap<String, String> params,
                                                         Map<String, ?> templateValues, boolean encoded) {
@@ -194,7 +193,7 @@ public interface URLUtils {
 
     static Map<String, List<String>> resolveParameters(String queryString) {
         if (isNotBlank(queryString)) {
-            Map<String, List<String>> parametersMap = new LinkedHashMap();
+            Map<String, List<String>> parametersMap = new LinkedHashMap<>();
             String[] queryParams = split(queryString, AND);
             if (queryParams != null) {
                 for (String queryParam : queryParams) {
@@ -231,6 +230,5 @@ public interface URLUtils {
         // remove last "&"
         return queryStringBuilder.substring(0, queryStringBuilder.length() - 1);
     }
-
 
 }

@@ -23,11 +23,10 @@ import java.net.URI;
 import java.util.*;
 
 /**
- * TODO Comment
+ * The mutable {@link ClientResponseContext} implementation
  *
  * @author <a href="mailto:mercyblitz@gmail.com">Mercy</a>
- * @since TODO
- * 
+ * @since 1.0.0
  */
 public class MutableClientResponseContext implements ClientResponseContext {
 

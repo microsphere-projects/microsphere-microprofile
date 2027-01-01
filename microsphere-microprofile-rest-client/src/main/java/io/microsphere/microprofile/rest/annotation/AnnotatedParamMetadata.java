@@ -51,7 +51,7 @@ public class AnnotatedParamMetadata {
     private String paramName;
 
     /**
-     * The value of {@link DefaultValue}, may be <code>null</code>.
+     * The value of {@link DefaultValue}, may be {@code null}.
      */
     private String defaultValue;
 

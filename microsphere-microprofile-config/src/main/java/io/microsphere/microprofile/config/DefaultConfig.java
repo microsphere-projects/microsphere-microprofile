@@ -1,5 +1,20 @@
+/*
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements.  See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to You under the Apache License, Version 2.0
+ * (the "License"); you may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 package io.microsphere.microprofile.config;
-
 
 import io.microsphere.microprofile.config.converter.Converters;
 import io.microsphere.microprofile.config.source.ConfigSources;
@@ -14,6 +29,9 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
+import static java.util.Optional.empty;
+import static java.util.Optional.of;
+import static java.util.Optional.ofNullable;
 import static java.util.stream.StreamSupport.stream;
 
 class DefaultConfig implements Config {
@@ -34,7 +52,7 @@ class DefaultConfig implements Config {
             return null;
         }
         String propertyValue = configValue.getValue();
-        // String 转换成目标类型
+        // Convert the String to the target type
         Converter<T> converter = doGetConverter(propertyType);
         return converter == null ? null : converter.convert(propertyValue);
     }
@@ -66,10 +84,10 @@ class DefaultConfig implements Config {
     }
 
     /**
-     * 转换属性值（如果需要）
+     * Transforms the property value if necessary
      *
-     * @param propertyValue
-     * @return
+     * @param propertyValue the original property value
+     * @return the transformed property value
      */
     protected String transformPropertyValue(String propertyValue) {
         return propertyValue;
@@ -78,7 +96,7 @@ class DefaultConfig implements Config {
     @Override
     public <T> Optional<T> getOptionalValue(String propertyName, Class<T> propertyType) {
         T value = getValue(propertyName, propertyType);
-        return Optional.ofNullable(value);
+        return ofNullable(value);
     }
 
     @Override
@@ -96,7 +114,7 @@ class DefaultConfig implements Config {
     @Override
     public <T> Optional<Converter<T>> getConverter(Class<T> forType) {
         Converter converter = doGetConverter(forType);
-        return converter == null ? Optional.empty() : Optional.of(converter);
+        return converter == null ? empty() : of(converter);
     }
 
     protected <T> Converter<T> doGetConverter(Class<T> forType) {

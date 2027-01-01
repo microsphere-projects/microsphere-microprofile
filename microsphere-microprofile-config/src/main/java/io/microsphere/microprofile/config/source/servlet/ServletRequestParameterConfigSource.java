@@ -17,7 +17,6 @@
 package io.microsphere.microprofile.config.source.servlet;
 
 import io.microsphere.microprofile.config.source.EnumerableConfigSource;
-import io.microsphere.microprofile.config.source.servlet.initializer.ServletRequestThreadLocalListener;
 import org.eclipse.microprofile.config.spi.ConfigSource;
 
 import javax.servlet.ServletRequest;
@@ -26,6 +25,7 @@ import java.util.Enumeration;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
+import static io.microsphere.microprofile.config.source.servlet.initializer.ServletRequestThreadLocalListener.getRequest;
 import static java.util.Collections.emptyEnumeration;
 
 /**
@@ -52,13 +52,11 @@ public class ServletRequestParameterConfigSource extends EnumerableConfigSource 
     }
 
     private String getParameterValue(String parameterName) {
-        // return String Array
-        // return String Array
         String[] parameterValues = request().getParameterValues(parameterName);
         return String.join(",", parameterValues);
     }
 
     private HttpServletRequest request() {
-        return ServletRequestThreadLocalListener.getRequest();
+        return getRequest();
     }
 }

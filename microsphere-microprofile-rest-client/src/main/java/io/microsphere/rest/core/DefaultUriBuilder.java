@@ -1,7 +1,20 @@
+/*
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements.  See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to You under the Apache License, Version 2.0
+ * (the "License"); you may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 package io.microsphere.rest.core;
-
-import io.microsphere.rest.util.PathUtils;
-import io.microsphere.rest.util.URLUtils;
 
 import javax.ws.rs.core.MultivaluedHashMap;
 import javax.ws.rs.core.MultivaluedMap;
@@ -15,9 +28,23 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
 
-import static java.util.Collections.singletonMap;
+import static io.microsphere.rest.util.PathUtils.buildPath;
 import static io.microsphere.rest.util.PathUtils.resolvePath;
+import static io.microsphere.rest.util.URLUtils.encodeSlash;
+import static io.microsphere.rest.util.URLUtils.resolveParameters;
+import static io.microsphere.rest.util.URLUtils.resolveParams;
+import static io.microsphere.rest.util.URLUtils.resolveVariables;
+import static io.microsphere.rest.util.URLUtils.toQueryString;
+import static io.microsphere.rest.util.URLUtils.toTemplateVariables;
+import static java.net.URI.create;
+import static java.util.Collections.singletonMap;
 
+/**
+ * The default {@link UriBuilder} implementation
+ *
+ * @author <a href="mailto:mercyblitz@gmail.com">Mercy</a>
+ * @since 1.0.0
+ */
 public class DefaultUriBuilder extends UriBuilder {
 
     private String scheme;
@@ -74,7 +101,7 @@ public class DefaultUriBuilder extends UriBuilder {
         this.fragment = uri.getRawFragment();
         String query = uri.getRawQuery();
         this.queryParams.clear();
-        this.queryParams.putAll(URLUtils.resolveParameters(query));
+        this.queryParams.putAll(resolveParameters(query));
         return this;
     }
 
@@ -116,28 +143,28 @@ public class DefaultUriBuilder extends UriBuilder {
 
     @Override
     public UriBuilder path(String path) {
-        this.path = PathUtils.buildPath(this.path, path);
+        this.path = buildPath(this.path, path);
         return this;
     }
 
     @Override
     public UriBuilder path(Class resource) {
-        return path(PathUtils.resolvePath(resource));
+        return path(resolvePath(resource));
     }
 
     @Override
     public UriBuilder path(Class resource, String method) {
-        return path(PathUtils.resolvePath(resource, method));
+        return path(resolvePath(resource, method));
     }
 
     @Override
     public UriBuilder path(Method method) {
-        return path(PathUtils.resolvePath(method.getDeclaringClass(), method));
+        return path(resolvePath(method.getDeclaringClass(), method));
     }
 
     @Override
     public UriBuilder segment(String... segments) {
-        this.path = PathUtils.buildPath(path, segments);
+        this.path = buildPath(path, segments);
         return this;
     }
 
@@ -181,7 +208,7 @@ public class DefaultUriBuilder extends UriBuilder {
 
     @Override
     public UriBuilder resolveTemplates(Map<String, Object> templateValues, boolean encodeSlashInPath) throws IllegalArgumentException {
-        return doResolveTemplates(URLUtils.encodeSlash(templateValues, encodeSlashInPath), false);
+        return doResolveTemplates(encodeSlash(templateValues, encodeSlashInPath), false);
     }
 
     @Override
@@ -190,16 +217,16 @@ public class DefaultUriBuilder extends UriBuilder {
     }
 
     protected UriBuilder doResolveTemplates(Map<String, ?> templateValues, boolean encoded) {
-        this.scheme = URLUtils.resolveVariables(this.scheme, templateValues, encoded);
-        this.userInfo = URLUtils.resolveVariables(this.userInfo, templateValues, encoded);
-        this.host = URLUtils.resolveVariables(this.host, templateValues, encoded);
-        this.path = URLUtils.resolveVariables(this.path, templateValues, encoded);
-        this.fragment = URLUtils.resolveVariables(this.fragment, templateValues, encoded);
-        this.queryParams = URLUtils.resolveParams(this.queryParams, templateValues, encoded);
-        this.matrixParams = URLUtils.resolveParams(this.matrixParams, templateValues, encoded);
+        this.scheme = resolveVariables(this.scheme, templateValues, encoded);
+        this.userInfo = resolveVariables(this.userInfo, templateValues, encoded);
+        this.host = resolveVariables(this.host, templateValues, encoded);
+        this.path = resolveVariables(this.path, templateValues, encoded);
+        this.fragment = resolveVariables(this.fragment, templateValues, encoded);
+        this.queryParams = resolveParams(this.queryParams, templateValues, encoded);
+        this.matrixParams = resolveParams(this.matrixParams, templateValues, encoded);
         this.resolvedTemplate = resolvedTemplate == null ?
-                URLUtils.resolveVariables(uriTemplate, templateValues, encoded) :
-                URLUtils.resolveVariables(resolvedTemplate, templateValues, encoded);
+                resolveVariables(uriTemplate, templateValues, encoded) :
+                resolveVariables(resolvedTemplate, templateValues, encoded);
         return this;
     }
 
@@ -210,7 +237,7 @@ public class DefaultUriBuilder extends UriBuilder {
 
     @Override
     public URI buildFromMap(Map<String, ?> values, boolean encodeSlashInPath) throws IllegalArgumentException, UriBuilderException {
-        Map<String, Object> encodedSlashValues = URLUtils.encodeSlash(values, encodeSlashInPath);
+        Map<String, Object> encodedSlashValues = encodeSlash(values, encodeSlashInPath);
         return doBuild(encodedSlashValues, false);
     }
 
@@ -226,19 +253,19 @@ public class DefaultUriBuilder extends UriBuilder {
 
     @Override
     public URI build(Object[] values, boolean encodeSlashInPath) throws IllegalArgumentException, UriBuilderException {
-        return buildFromMap(URLUtils.toTemplateVariables(uriTemplate, values));
+        return buildFromMap(toTemplateVariables(uriTemplate, values));
     }
 
     @Override
     public URI buildFromEncoded(Object... values) throws IllegalArgumentException, UriBuilderException {
-        return buildFromEncodedMap(URLUtils.toTemplateVariables(uriTemplate, values));
+        return buildFromEncodedMap(toTemplateVariables(uriTemplate, values));
     }
 
     protected URI doBuild(Map<String, ?> values, boolean encoded) throws IllegalArgumentException, UriBuilderException {
         doResolveTemplates(values, encoded);
         final URI uri;
         if (resolvedTemplate != null) {
-            uri = URI.create(resolvedTemplate);
+            uri = create(resolvedTemplate);
         } else {
             uri = toURI();
         }
@@ -251,10 +278,10 @@ public class DefaultUriBuilder extends UriBuilder {
             if (schemeSpecificPart != null) {
                 uri = new URI(scheme, schemeSpecificPart, fragment);
             } else {
-                uri = new URI(scheme, userInfo, host, port, path, URLUtils.toQueryString(queryParams), fragment);
+                uri = new URI(scheme, userInfo, host, port, path, toQueryString(queryParams), fragment);
             }
         } catch (URISyntaxException e) {
-            throw new UriBuilderException();
+            throw new UriBuilderException(e);
         }
         return uri;
     }

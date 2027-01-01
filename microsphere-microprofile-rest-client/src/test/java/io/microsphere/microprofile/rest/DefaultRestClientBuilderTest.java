@@ -18,7 +18,6 @@ package io.microsphere.microprofile.rest;
 
 import org.eclipse.microprofile.faulttolerance.Retry;
 import org.eclipse.microprofile.faulttolerance.Timeout;
-import org.eclipse.microprofile.rest.client.RestClientBuilder;
 
 import javax.annotation.Priority;
 import javax.interceptor.Interceptor;
@@ -35,31 +34,32 @@ import java.time.temporal.ChronoUnit;
 import java.util.Map;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+
+import static java.util.concurrent.Executors.newSingleThreadExecutor;
+import static org.eclipse.microprofile.rest.client.RestClientBuilder.newBuilder;
 
 /**
  * {@link DefaultRestClientBuilder} Test
  *
  * @author <a href="mailto:mercyblitz@gmail.com">Mercy</a>
  * @since 1.0.0
- * 
  */
 public class DefaultRestClientBuilderTest {
 
     public static void main(String[] args) throws MalformedURLException {
-//        HellWorld hellWorld = RestClientBuilder.newBuilder()
+//        HellWorld hellWorld = newBuilder()
 //                .baseUrl(new URL("http://127.0.0.1:8080"))
 //                .build(HellWorld.class);
 //
 //        // URI -> http://127.0.0.1:8080/hello/world
 //
-//        // Java 动态代理
+//        // Java dynamic proxy
 //        System.out.println(hellWorld.helloWorld());
 
-        EchoService echoService = RestClientBuilder.newBuilder()
+        EchoService echoService = newBuilder()
                 .baseUrl(new URL("http://127.0.0.1:8080"))
                 .build(EchoService.class);
 
@@ -87,20 +87,19 @@ class TimeoutInterceptor {
         ChronoUnit unit = (ChronoUnit) context.get("unit");
         Duration duration = unit.getDuration();
 
-        ExecutorService service = Executors.newSingleThreadExecutor();
+        ExecutorService service = newSingleThreadExecutor();
 
-        // 异步地执行
+        // Execute asynchronously
         Future<Object> future = service.submit(invocationContext::proceed);
 
         try {
             future.get(value, TimeUnit.MILLISECONDS);
         } catch (InterruptedException e) {
-            // 线程状态不正确
+            // The thread state is incorrect
         } catch (ExecutionException e) {
-            // 目标方法执行异常
+            // The target method threw an exception
         } catch (TimeoutException e) {
-            // 尝试
-            // 补偿或者重试
+            // Try to compensate or retry
         }
 
     }
@@ -122,9 +121,7 @@ interface EchoService {
     @Timeout(500)
     @Retry(retryOn = Exception.class)
     String echo(@PathParam("message") @DefaultValue("test") String message);
-    // Java 8 之前，接口方法参数的名称无法获取
-    // Java 8+，可以通过编译参数 -parameters 来存储到字节码
+    // Before Java 8, the parameter names of interface methods cannot be obtained
+    // Java 8+, they can be stored in bytecode with the -parameters compiler option
 
 }
-
-

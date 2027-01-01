@@ -30,8 +30,10 @@ import java.net.URI;
 import java.util.*;
 
 /**
+ * The default {@link Response} implementation
+ *
  * @author <a href="mailto:mercyblitz@gmail.com">Mercy</a>
- * @since
+ * @since 1.0.0
  */
 public class DefaultResponse extends Response {
 
@@ -174,7 +176,7 @@ public class DefaultResponse extends Response {
     public <T> T readEntity(Class<T> entityType) {
         T entity = null;
         try (InputStream inputStream = connection.getInputStream()) {
-            // 参考 HttpMessageConverter 实现，实现运行时动态判断
+            // Refer to the HttpMessageConverter implementation for runtime dynamic type detection
             if (String.class.equals(entityType)) {
                 Object value = IOUtils.toString(inputStream, encoding);
                 entity = (T) value;

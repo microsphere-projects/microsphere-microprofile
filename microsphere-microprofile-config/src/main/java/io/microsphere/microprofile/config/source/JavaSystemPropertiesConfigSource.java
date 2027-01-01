@@ -1,3 +1,19 @@
+/*
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements.  See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to You under the Apache License, Version 2.0
+ * (the "License"); you may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 package io.microsphere.microprofile.config.source;
 
 import java.util.Map;
@@ -9,10 +25,8 @@ public class JavaSystemPropertiesConfigSource extends MapBasedConfigSource {
     }
 
     /**
-     * Java 系统属性最好通过本地变量保存，使用 Map 保存，尽可能运行期不去调整
-     * -Dapplication.name=user-web
-     *
-     * @return {@link System#getProperties()}
+     * The Java system properties are preferred to be cached in a local Map and should not be modified at runtime
+     * as much as possible, for example: -Dapplication.name=user-web
      */
     @Override
     public void prepareConfigData(Map configData) {

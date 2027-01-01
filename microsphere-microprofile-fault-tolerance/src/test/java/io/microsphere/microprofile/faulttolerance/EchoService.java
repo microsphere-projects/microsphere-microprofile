@@ -26,6 +26,7 @@ import java.util.concurrent.Future;
 import java.util.logging.Logger;
 
 import static java.lang.String.format;
+import static java.util.logging.Logger.getLogger;
 
 /**
  * EchoService
@@ -36,7 +37,7 @@ import static java.lang.String.format;
 @Bulkhead(value = 1)
 public class EchoService {
 
-    private final Logger logger = Logger.getLogger(getClass().getName());
+    private static final Logger LOGGER = getLogger(EchoService.class.getName());
 
     @Timeout
     public void echo(String message) {
@@ -45,7 +46,7 @@ public class EchoService {
 
     @Asynchronous
     public Future<Void> echo(Object message) {
-        logger.info(format("[%s] - echo : %s", Thread.currentThread().getName(), message));
+        LOGGER.info(format("[%s] - echo: %s", Thread.currentThread().getName(), message));
         return null;
     }
 

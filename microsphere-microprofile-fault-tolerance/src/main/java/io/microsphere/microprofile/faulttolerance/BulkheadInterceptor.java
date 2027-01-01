@@ -99,7 +99,7 @@ public class BulkheadInterceptor extends AnnotatedInterceptor<Bulkhead> {
         Object result = null;
         if (!semaphore.tryAcquire()) { // No semaphore available
             throw new BulkheadException(
-                    format("The concurrent requests exceed the threshold[%d] under thread isolation",
+                    format("The concurrent requests exceed the threshold[%d] under semaphore isolation",
                             maxConcurrentRequests));
         }
         try {
@@ -117,9 +117,12 @@ public class BulkheadInterceptor extends AnnotatedInterceptor<Bulkhead> {
 
     private static class BulkheadThreadFactory implements ThreadFactory {
 
-        private static final AtomicInteger poolNumber = new AtomicInteger(1);
+        private static final AtomicInteger POOL_NUMBER = new AtomicInteger(1);
+
         private final ThreadGroup group;
+
         private final AtomicInteger threadNumber = new AtomicInteger(1);
+
         private final String namePrefix;
 
         private BulkheadThreadFactory() {
@@ -127,16 +130,19 @@ public class BulkheadInterceptor extends AnnotatedInterceptor<Bulkhead> {
             group = (s != null) ? s.getThreadGroup() :
                     Thread.currentThread().getThreadGroup();
             namePrefix = "Bulkhead-pool-" +
-                    poolNumber.getAndIncrement() +
+                    POOL_NUMBER.getAndIncrement() +
                     "-thread-";
         }
 
+        @Override
         public Thread newThread(Runnable r) {
             Thread t = new Thread(group, r, namePrefix + threadNumber.getAndIncrement());
-            if (t.isDaemon())
+            if (t.isDaemon()) {
                 t.setDaemon(false);
-            if (t.getPriority() != Thread.NORM_PRIORITY)
+            }
+            if (t.getPriority() != Thread.NORM_PRIORITY) {
                 t.setPriority(Thread.NORM_PRIORITY);
+            }
             return t;
         }
 
@@ -149,7 +155,7 @@ public class BulkheadInterceptor extends AnnotatedInterceptor<Bulkhead> {
             int fixedThreadPoolSize = executor.getPoolSize();
             int waitingTaskQueueSize = executor.getQueue().size();
             throw new BulkheadException(
-                    format("The concurrent request was rejected by the ThreadPoolExecutor[size: %d , queue: d] under semaphore isolation",
+                    format("The concurrent request was rejected by the ThreadPoolExecutor[size: %d, queue: %d] under thread isolation",
                             fixedThreadPoolSize, waitingTaskQueueSize));
         }
     }

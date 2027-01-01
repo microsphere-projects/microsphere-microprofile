@@ -17,8 +17,6 @@
 package io.microsphere.microprofile.rest;
 
 import io.microsphere.microprofile.rest.annotation.AnnotatedParamMetadata;
-import io.microsphere.rest.util.PathUtils;
-import io.microsphere.util.ArrayUtils;
 
 import javax.ws.rs.Consumes;
 import javax.ws.rs.DefaultValue;
@@ -33,6 +31,8 @@ import java.util.List;
 
 import static io.microsphere.microprofile.rest.RequestTemplate.SUPPORTED_PARAM_ANNOTATION_TYPES;
 import static io.microsphere.reflect.MethodUtils.invokeMethod;
+import static io.microsphere.rest.util.PathUtils.resolvePath;
+import static io.microsphere.util.ArrayUtils.EMPTY_STRING_ARRAY;
 import static org.apache.commons.lang3.ArrayUtils.EMPTY_OBJECT_ARRAY;
 
 /**
@@ -50,7 +50,7 @@ public class ReflectiveRequestTemplateResolver implements RequestTemplateResolve
             return null;
         }
 
-        String uriTemplate = PathUtils.resolvePath(resourceClass, resourceMethod);
+        String uriTemplate = resolvePath(resourceClass, resourceMethod);
 
         String[] consumes = resolveConsumes(resourceClass, resourceMethod);
 
@@ -98,7 +98,6 @@ public class ReflectiveRequestTemplateResolver implements RequestTemplateResolve
     }
 
     private String resolveParamName(Annotation paramAnnotation) {
-        Class<? extends Annotation> annotationType = paramAnnotation.annotationType();
         String paramName = null;
         try {
             paramName = (String) invokeMethod(paramAnnotation, "value", EMPTY_OBJECT_ARRAY);
@@ -138,15 +137,15 @@ public class ReflectiveRequestTemplateResolver implements RequestTemplateResolve
     }
 
     private String[] getNullSafeStringArray(String[] values) {
-        return values == null ? ArrayUtils.EMPTY_STRING_ARRAY : values;
+        return values == null ? EMPTY_STRING_ARRAY : values;
     }
 
     /**
-     * Resolve the HTTP method from the given resource {@link Method}.
+     * Resolves the HTTP method from the given resource {@link Method}.
      *
      * @param resourceMethod the given resource {@link Method}
-     * @return if not null, it indicates the "resourceMethod" is annotated by
-     * some annotation annotates @HttpMethod, e.g. @GET
+     * @return if not null, it indicates that the {@code resourceMethod} is annotated with an annotation
+     * which is annotated with {@code @HttpMethod}, e.g. {@code @GET}
      */
     private String resolveHttpMethod(Method resourceMethod) {
         String httpMethod = null;

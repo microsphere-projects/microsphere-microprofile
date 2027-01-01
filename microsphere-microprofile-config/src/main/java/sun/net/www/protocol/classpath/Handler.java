@@ -54,6 +54,7 @@ class ClassPathURLConnection extends URLConnection {
     public void connect() throws IOException {
     }
 
+    @Override
     public InputStream getInputStream() throws IOException {
         URL resource = getURL();
         String resourcePath = resource.getPath();

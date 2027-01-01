@@ -37,7 +37,7 @@ import java.util.concurrent.Future;
  * HTTP GET Method {@link Invocation}
  *
  * @author <a href="mailto:mercyblitz@gmail.com">Mercy</a>
- * @since
+ * @since 1.0.0
  */
 class HttpGetInvocation implements Invocation {
 
@@ -53,7 +53,7 @@ class HttpGetInvocation implements Invocation {
         try {
             this.url = uri.toURL();
         } catch (MalformedURLException e) {
-            throw new IllegalArgumentException();
+            throw new IllegalArgumentException("Invalid URI: " + uri, e);
         }
     }
 
@@ -69,26 +69,15 @@ class HttpGetInvocation implements Invocation {
             connection = (HttpURLConnection) url.openConnection();
             connection.setRequestMethod(HttpMethod.GET);
             setRequestHeaders(connection);
-            // TODO Set the cookies
+            // TODO: Set the cookies
             int statusCode = connection.getResponseCode();
-//            Response.ResponseBuilder responseBuilder = Response.status(statusCode);
-//
-//            responseBuilder.build();
             DefaultResponse response = new DefaultResponse();
             response.setConnection(connection);
             response.setStatus(statusCode);
             return response;
-//            Response.Status status = Response.Status.fromStatusCode(statusCode);
-//            switch (status) {
-//                case Response.Status.OK:
-//
-//                    break;
-//                default:
-//                    break;
-//            }
 
         } catch (IOException e) {
-            // TODO Error handler
+            // TODO: Handle the error
         }
         return null;
     }

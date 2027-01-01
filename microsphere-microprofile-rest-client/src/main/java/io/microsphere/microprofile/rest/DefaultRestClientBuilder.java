@@ -130,7 +130,7 @@ public class DefaultRestClientBuilder implements RestClientBuilder {
 
     @Override
     public RestClientBuilder followRedirects(boolean follow) {
-        throw new UnsupportedOperationException("To Support in the future.");
+        throw new UnsupportedOperationException("Not supported yet!");
     }
 
     @Override

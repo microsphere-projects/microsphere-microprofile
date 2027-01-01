@@ -27,6 +27,12 @@ import java.util.concurrent.TimeUnit;
  */
 public class TimeUtils {
 
+    /**
+     * Converts the {@link ChronoUnit} to the {@link TimeUnit}
+     *
+     * @param chronoUnit the {@link ChronoUnit}
+     * @return the {@link TimeUnit}
+     */
     public static TimeUnit toTimeUnit(ChronoUnit chronoUnit) {
         switch (chronoUnit) {
             case NANOS:

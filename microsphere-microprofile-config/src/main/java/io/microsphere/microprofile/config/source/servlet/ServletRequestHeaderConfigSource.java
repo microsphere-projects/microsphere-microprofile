@@ -17,7 +17,6 @@
 package io.microsphere.microprofile.config.source.servlet;
 
 import io.microsphere.microprofile.config.source.EnumerableConfigSource;
-import io.microsphere.microprofile.config.source.servlet.initializer.ServletRequestThreadLocalListener;
 import org.eclipse.microprofile.config.spi.ConfigSource;
 
 import javax.servlet.ServletRequest;
@@ -26,6 +25,7 @@ import java.util.Enumeration;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
+import static io.microsphere.microprofile.config.source.servlet.initializer.ServletRequestThreadLocalListener.getRequest;
 import static java.util.Collections.emptyEnumeration;
 import static java.util.Collections.list;
 
@@ -53,12 +53,11 @@ public class ServletRequestHeaderConfigSource extends EnumerableConfigSource {
     }
 
     private String getHeaderValue(String parameterName) {
-        // return String Array
         Enumeration<String> headerValues = request().getHeaders(parameterName);
         return String.join(",", list(headerValues).toArray(new String[0]));
     }
 
     private HttpServletRequest request() {
-        return ServletRequestThreadLocalListener.getRequest();
+        return getRequest();
     }
 }

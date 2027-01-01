@@ -1,12 +1,25 @@
+/*
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements.  See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to You under the Apache License, Version 2.0
+ * (the "License"); you may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 package io.microsphere.microprofile.config.converter;
 
 import org.eclipse.microprofile.config.spi.Converter;
 
-import java.lang.reflect.Modifier;
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
-import java.util.Arrays;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.LinkedList;
@@ -14,8 +27,17 @@ import java.util.List;
 import java.util.Map;
 import java.util.PriorityQueue;
 
+import static java.lang.reflect.Modifier.isAbstract;
+import static java.util.Arrays.asList;
+import static java.util.Collections.emptyList;
 import static java.util.ServiceLoader.load;
 
+/**
+ * The registry of {@link Converter}
+ *
+ * @author <a href="mailto:mercyblitz@gmail.com">Mercy</a>
+ * @since 1.0.0
+ */
 public class Converters implements Iterable<Converter> {
 
     public static final int DEFAULT_PRIORITY = 100;
@@ -95,11 +117,10 @@ public class Converters implements Iterable<Converter> {
         if (converterClass.isInterface()) {
             throw new IllegalArgumentException("The implementation class of Converter must not be an interface!");
         }
-        if (Modifier.isAbstract(converterClass.getModifiers())) {
+        if (isAbstract(converterClass.getModifiers())) {
             throw new IllegalArgumentException("The implementation class of Converter must not be abstract!");
         }
     }
-
 
     private Class<?> resolveConvertedType(Class<?> converterClass) {
         Class<?> convertedType = null;
@@ -132,13 +153,13 @@ public class Converters implements Iterable<Converter> {
     }
 
     public void addConverters(Converter... converters) {
-        addConverters(Arrays.asList(converters));
+        addConverters(asList(converters));
     }
 
     public List<Converter> getConverters(Class<?> convertedType) {
         PriorityQueue<PrioritizedConverter> prioritizedConverters = typedConverters.get(convertedType);
         if (prioritizedConverters == null || prioritizedConverters.isEmpty()) {
-            return Collections.emptyList();
+            return emptyList();
         }
         List<Converter> converters = new LinkedList<>();
         for (PrioritizedConverter prioritizedConverter : prioritizedConverters) {

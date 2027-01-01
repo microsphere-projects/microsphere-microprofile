@@ -37,7 +37,7 @@ public class FilterConfigSource extends EnumerableConfigSource {
     private final FilterConfig filterConfig;
 
     public FilterConfigSource(FilterConfig filterConfig) {
-        super(format("Filter[name:%s] Init Parameters", filterConfig.getFilterName()), 550);
+        super(format("Filter[name: %s] Init Parameters", filterConfig.getFilterName()), 550);
         this.filterConfig = filterConfig;
     }
 

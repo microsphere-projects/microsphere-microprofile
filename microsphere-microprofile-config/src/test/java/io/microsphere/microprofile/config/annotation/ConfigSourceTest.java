@@ -22,7 +22,7 @@ import org.junit.Test;
 import java.net.URL;
 
 /**
- * 1.0.0
+ * The test for {@link ConfigSource}
  *
  * @author <a href="mailto:mercyblitz@gmail.com">Mercy</a>
  * @since 1.0.0

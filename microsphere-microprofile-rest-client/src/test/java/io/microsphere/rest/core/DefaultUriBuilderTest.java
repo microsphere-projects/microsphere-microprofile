@@ -16,17 +16,17 @@
  */
 package io.microsphere.rest.core;
 
-import io.microsphere.rest.util.Maps;
 import org.junit.Test;
 
 import javax.ws.rs.core.UriBuilder;
 import java.net.URI;
 
+import static io.microsphere.rest.util.Maps.of;
 import static org.junit.Assert.assertEquals;
 
 /**
  * @author <a href="mailto:mercyblitz@gmail.com">Mercy</a>
- * @since
+ * @since 1.0.0
  */
 public class DefaultUriBuilderTest {
 
@@ -40,9 +40,7 @@ public class DefaultUriBuilderTest {
                 .queryParam("x", "a")
                 .queryParam("y", "b", "c")
                 .fragment("{d}")
-                .resolveTemplates(Maps.of("a", 1, "b", 2, "c", 3, "d", 4));
-
-//        Map<String, Object> values = Maps.of("a", 1, "b", 2, "c", 3, "d", 4);
+                .resolveTemplates(of("a", 1, "b", 2, "c", 3, "d", 4));
 
         URI uri = builder.build();
 

@@ -1,3 +1,19 @@
+/*
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements.  See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to You under the Apache License, Version 2.0
+ * (the "License"); you may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 package io.microsphere.rest.client;
 
 import javax.ws.rs.HttpMethod;
@@ -6,7 +22,9 @@ import javax.ws.rs.client.Entity;
 import javax.ws.rs.client.Invocation;
 import javax.ws.rs.core.*;
 import java.util.*;
-import java.util.stream.Stream;
+
+import static java.util.Arrays.asList;
+import static java.util.stream.Stream.of;
 
 public class DefaultInvocationBuilder implements Invocation.Builder {
 
@@ -32,30 +50,29 @@ public class DefaultInvocationBuilder implements Invocation.Builder {
 
     @Override
     public Invocation.Builder accept(String... mediaTypes) {
-        return accept(Stream.of(mediaTypes).map(MediaType::valueOf).toArray(MediaType[]::new));
+        return accept(of(mediaTypes).map(MediaType::valueOf).toArray(MediaType[]::new));
     }
 
     @Override
     public Invocation.Builder accept(MediaType... mediaTypes) {
-        this.mediaTypes.addAll(Arrays.asList(mediaTypes));
+        this.mediaTypes.addAll(asList(mediaTypes));
         return this;
     }
 
     @Override
     public Invocation.Builder acceptLanguage(String... locales) {
-        return acceptLanguage(Stream.of(locales).map(Locale::forLanguageTag).toArray(Locale[]::new));
+        return acceptLanguage(of(locales).map(Locale::forLanguageTag).toArray(Locale[]::new));
     }
 
     @Override
     public Invocation.Builder acceptLanguage(Locale... locales) {
-        this.locales.addAll(Arrays.asList(locales));
+        this.locales.addAll(asList(locales));
         return this;
     }
 
-
     @Override
     public Invocation.Builder acceptEncoding(String... encodings) {
-        this.encodings.addAll(Arrays.asList(encodings));
+        this.encodings.addAll(asList(encodings));
         return this;
     }
 
@@ -236,7 +253,7 @@ public class DefaultInvocationBuilder implements Invocation.Builder {
             case HttpMethod.DELETE:
                 return buildDelete();
         }
-        // TODO : support the more methods
+        // TODO: Support more HTTP methods
         return null;
     }
 

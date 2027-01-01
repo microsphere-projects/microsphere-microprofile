@@ -41,21 +41,21 @@ public @interface ConfigSource {
     /**
      * The name of {@link org.eclipse.microprofile.config.spi.ConfigSource}
      *
-     * @see {@link org.eclipse.microprofile.config.spi.ConfigSource#getName()}
+     * @see org.eclipse.microprofile.config.spi.ConfigSource#getName()
      */
     String name() default "";
 
     /**
      * The ordinal of {@link org.eclipse.microprofile.config.spi.ConfigSource}
      *
-     * @see {@link org.eclipse.microprofile.config.spi.ConfigSource#getOrdinal()}
+     * @see org.eclipse.microprofile.config.spi.ConfigSource#getOrdinal()
      */
     int ordinal() default DEFAULT_ORDINAL;
 
     /**
      * The source resource of configuration
      *
-     * @return the string representing of {@link URL}
+     * @return the string representation of {@link URL}
      */
     String resource();
 

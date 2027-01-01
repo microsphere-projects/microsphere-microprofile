@@ -37,8 +37,6 @@ public class EchoServiceCglibTest {
         enhancer.setSuperclass(EchoService.class);
         enhancer.setCallback(new MethodInterceptor() {
 
-            // @Bulkhead
-
             @Override
             public Object intercept(Object obj, Method method, Object[] args, MethodProxy proxy) throws Throwable {
                 return proxy.invokeSuper(obj, args);

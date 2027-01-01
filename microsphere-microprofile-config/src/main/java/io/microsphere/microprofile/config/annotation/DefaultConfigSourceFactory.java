@@ -28,7 +28,7 @@ import java.util.Properties;
 import static io.microsphere.util.StringUtils.isBlank;
 
 /**
- * The default implementation of  {@link ConfigSourceFactory}
+ * The default implementation of {@link ConfigSourceFactory}
  *
  * @author <a href="mailto:mercyblitz@gmail.com">Mercy</a>
  * @since 1.0.0

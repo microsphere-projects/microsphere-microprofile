@@ -17,7 +17,6 @@
 package io.microsphere.microprofile.faulttolerance;
 
 import io.microsphere.enterprise.interceptor.AnnotatedInterceptor;
-import io.microsphere.lang.function.ThrowableSupplier;
 import org.eclipse.microprofile.faulttolerance.Asynchronous;
 import org.eclipse.microprofile.faulttolerance.exceptions.FaultToleranceDefinitionException;
 
@@ -28,11 +27,12 @@ import java.lang.reflect.Method;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
 import java.util.concurrent.ExecutorService;
-import java.util.concurrent.ForkJoinPool;
 import java.util.concurrent.Future;
 
+import static io.microsphere.lang.function.ThrowableSupplier.execute;
 import static io.microsphere.microprofile.faulttolerance.AsynchronousInterceptor.ASYNCHRONOUS_PRIORITY;
 import static java.util.concurrent.CompletableFuture.supplyAsync;
+import static java.util.concurrent.ForkJoinPool.commonPool;
 
 /**
  * The interceptor implementation for the annotation {@link Asynchronous} of
@@ -48,8 +48,8 @@ public class AsynchronousInterceptor extends AnnotatedInterceptor<Asynchronous> 
 
     public static final int ASYNCHRONOUS_PRIORITY = TimeoutInterceptor.TIMEOUT_PRIORITY + 100;
 
-    // TODO ExecutorService fixed size = external Server Thread numbers
-    private final ExecutorService executor = ForkJoinPool.commonPool();
+    // TODO: Use a fixed-size ExecutorService based on the number of external server threads
+    private final ExecutorService executor = commonPool();
 
     public AsynchronousInterceptor() {
         super();
@@ -64,12 +64,11 @@ public class AsynchronousInterceptor extends AnnotatedInterceptor<Asynchronous> 
             return executeCompletableFuture(context);
         } else {
             throw new FaultToleranceDefinitionException("The return type of @Asynchronous method must be " +
-                    "java.util.concurrent.Future or java.util.concurrent.CompletableFuture!");
+                    "java.util.concurrent.Future or java.util.concurrent.CompletionStage!");
         }
     }
 
-    private boolean validateMethod(Method method, Class<?> expectedReturnType)
-            throws FaultToleranceDefinitionException {
+    private boolean validateMethod(Method method, Class<?> expectedReturnType) {
         Class<?> returnType = method.getReturnType();
         return expectedReturnType.isAssignableFrom(returnType);
     }
@@ -79,6 +78,6 @@ public class AsynchronousInterceptor extends AnnotatedInterceptor<Asynchronous> 
     }
 
     private CompletableFuture<?> executeCompletableFuture(InvocationContext context) {
-        return supplyAsync(() -> ThrowableSupplier.execute(context::proceed), executor);
+        return supplyAsync(() -> execute(context::proceed), executor);
     }
 }

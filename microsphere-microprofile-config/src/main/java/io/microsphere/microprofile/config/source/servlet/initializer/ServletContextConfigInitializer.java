@@ -1,3 +1,19 @@
+/*
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements.  See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to You under the Apache License, Version 2.0
+ * (the "License"); you may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 package io.microsphere.microprofile.config.source.servlet.initializer;
 
 import io.microsphere.microprofile.config.source.servlet.ServletContextConfigSource;
@@ -11,44 +27,45 @@ import javax.servlet.ServletContext;
 import javax.servlet.ServletContextEvent;
 import javax.servlet.ServletContextListener;
 
+import static org.eclipse.microprofile.config.spi.ConfigProviderResolver.instance;
+
 /**
- * 如何注册当前 ServletContextListener 实现
+ * How to register the current {@link ServletContextListener} implementation
  *
+ * @author <a href="mailto:mercyblitz@gmail.com">Mercy</a>
  * @see ServletConfigInitializer
+ * @since 1.0.0
  */
 public class ServletContextConfigInitializer implements ServletContextListener {
-
 
     @Override
     public void contextInitialized(ServletContextEvent servletContextEvent) {
         ServletContext servletContext = servletContextEvent.getServletContext();
-        // 获取当前 ClassLoader
+        // Get the current ClassLoader
         ClassLoader classLoader = servletContext.getClassLoader();
-        ConfigProviderResolver configProviderResolver = ConfigProviderResolver.instance();
+        ConfigProviderResolver configProviderResolver = instance();
         ConfigBuilder configBuilder = configProviderResolver.getBuilder();
-        // 配置 ClassLoader
+        // Configure the ClassLoader
         configBuilder.forClassLoader(classLoader);
-        // 默认配置源（内建的，静态的）
+        // Add the default (built-in and static) config sources
         configBuilder.addDefaultSources();
-        // 通过发现配置源（动态的）
+        // Add the discovered (dynamic) config sources
+        configBuilder.addDiscoveredSources();
+        // Add the discovered converters
         configBuilder.addDiscoveredConverters();
-        // 增加扩展配置源（基于 Servlet 引擎）
+        // Add the extended config sources based on the Servlet engine
         addServletContextConfigSource(servletContext, configBuilder);
         addServletRequestParameterConfigSource(configBuilder);
         addServletRequestHeaderConfigSource(configBuilder);
-        // TODO
-        // 增加动态配置源
-        // DynamicServletConfigSource
+        // TODO: Add the dynamic config source (DynamicServletConfigSource)
 
-        if (isServlet3orAbove(servletContext)) {
-
-        } else { // Below Servlet 3
+        if (!isServlet3orAbove(servletContext)) { // Below Servlet 3
             addDynamicServletConfigSource(configBuilder);
         }
 
-        // 获取 Config
+        // Build the Config
         Config config = configBuilder.build();
-        // 注册 Config 关联到当前 ClassLoader
+        // Register the Config associated with the current ClassLoader
         configProviderResolver.registerConfig(config, classLoader);
     }
 
@@ -79,7 +96,7 @@ public class ServletContextConfigInitializer implements ServletContextListener {
     public void contextDestroyed(ServletContextEvent servletContextEvent) {
 //        ServletContext servletContext = servletContextEvent.getServletContext();
 //        ClassLoader classLoader = servletContext.getClassLoader();
-//        ConfigProviderResolver configProviderResolver = ConfigProviderResolver.instance();
+//        ConfigProviderResolver configProviderResolver = instance();
 //        Config config = configProviderResolver.getConfig(classLoader);
     }
 }
