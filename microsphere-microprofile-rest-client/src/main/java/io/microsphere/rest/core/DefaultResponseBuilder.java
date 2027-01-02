@@ -25,7 +25,7 @@ import static java.net.URI.create;
 import static java.util.Arrays.asList;
 
 /**
- * The default {@link Response.ResponseBuilder} implementation
+ * The default {@link javax.ws.rs.core.Response.ResponseBuilder} implementation
  *
  * @author <a href="mailto:mercyblitz@gmail.com">Mercy</a>
  * @since 1.0.0
